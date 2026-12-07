@@ -1,0 +1,88 @@
+# ============================================================================
+# iOS 端 Podfile —— 以 Flutter 3.47 官方模板 (templates/cocoapods/Podfile-ios) 为基准，
+# 增加 4 个高德 SDK pod、部署目标、以及把隐私清单加入 Xcode 资源。
+# ============================================================================
+# 与 Runner.xcodeproj 的 IPHONEOS_DEPLOYMENT_TARGET (15.0) 保持一致。
+platform :ios, '15.0'
+
+# CocoaPods 统计会同步发网络请求，拖慢 flutter build
+ENV['COCOAPODS_DISABLE_STATS'] = 'true'
+
+project 'Runner', {
+  'Debug' => :debug,
+  'Profile' => :release,
+  'Release' => :release,
+}
+
+def flutter_root
+  generated_xcode_build_settings_path =
+    File.expand_path(File.join('..', 'Flutter', 'Generated.xcconfig'), __FILE__)
+  unless File.exist?(generated_xcode_build_settings_path)
+    raise "#{generated_xcode_build_settings_path} must exist. If you're running pod install manually, make sure flutter pub get is executed first"
+  end
+
+  File.foreach(generated_xcode_build_settings_path) do |line|
+    matches = line.match(/FLUTTER_ROOT\=(.*)/)
+    return matches[1].strip if matches
+  end
+  raise "FLUTTER_ROOT not found in #{generated_xcode_build_settings_path}"
+end
+
+require File.expand_path(File.join('packages', 'flutter_tools', 'bin', 'podhelper'), flutter_root)
+
+flutter_ios_podfile_setup
+
+target 'Runner' do
+  use_frameworks!
+
+  flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
+
+  # 高德官方 Flutter 插件不含原生 SDK 包，需在此显式引入。
+  # 版本以高德开放平台 iOS 地图 / 定位 SDK CocoaPods 部署文档为准。
+  pod 'AMapFoundation'   # 基础 SDK：Key、隐私合规枚举
+  pod 'AMap3DMap'        # 3D 地图 SDK
+  pod 'AMapLocation'     # 定位 SDK
+  pod 'AMapSearch'       # 搜索 SDK
+
+  target 'RunnerTests' do
+    inherit! :search_paths
+  end
+end
+
+post_install do |installer|
+  installer.pods_project.targets.each do |target|
+    flutter_additional_ios_build_settings(target)
+    target.build_configurations.each do |config|
+      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+      # Xcode 14 起已移除 ENABLE_BITCODE，不要再写入该 build setting。
+    end
+  end
+
+end
+
+# 隐私清单必须进入 App Bundle 才会被 App Store 读取。
+# 注意：必须用 post_integrate —— post_install 早于 CocoaPods 回写 Runner.xcodeproj，
+# 在 post_install 里改的工程会被后续 "Integrating client project" 覆盖掉。
+post_integrate do |installer|
+  begin
+    require 'xcodeproj'
+    project = Xcodeproj::Project.open(File.join(__dir__, 'Runner.xcodeproj'))
+    runner_target = project.targets.find { |t| t.name == 'Runner' }
+    runner_group = project.main_group.find_subpath('Runner', false)
+    if runner_target && runner_group
+      already = runner_target.resources_build_phase.files.any? do |bf|
+        bf.file_ref && bf.file_ref.path.to_s == 'PrivacyInfo.xcprivacy'
+      end
+      unless already
+        ref = runner_group.files.find { |f| f.path.to_s == 'PrivacyInfo.xcprivacy' }
+        ref ||= runner_group.new_reference('PrivacyInfo.xcprivacy')
+        runner_target.add_resources([ref])
+        project.save
+        puts '→ 已将 PrivacyInfo.xcprivacy 加入 Runner 的 Copy Bundle Resources'
+      end
+    end
+  rescue LoadError, StandardError => e
+    puts "⚠ 自动添加隐私清单失败：#{e.message}"
+    puts '  请在 Xcode 中手动把 ios/Runner/PrivacyInfo.xcprivacy 拖入 Runner target 的 Copy Bundle Resources'
+  end
+end

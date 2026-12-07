@@ -1,0 +1,43 @@
+# ===== 项目级忽略规则（子目录里的 .gitignore 仍会各自生效）=====
+
+# WorkBuddy 项目数据：含本地对话记忆、临时产物，绝不入库
+.workbuddy/
+
+# macOS
+.DS_Store
+
+# ===== iOS =====
+suiyuan_app/ios/Pods/
+suiyuan_app/ios/.symlinks/
+suiyuan_app/ios/Flutter/ephemeral/
+suiyuan_app/ios/Flutter/Generated.xcconfig
+suiyuan_app/ios/Flutter/flutter_export_environment.sh
+# 本地高德 Key：真实值仅存本机，不纳入版本控制
+suiyuan_app/ios/Flutter/Local.xcconfig
+
+# ===== Android =====
+suiyuan_app/android/.gradle/
+suiyuan_app/android/local.properties
+suiyuan_app/android/app/.cxx/
+
+# ===== 签名与证书：只留模板，真实凭据不入库 =====
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+*.cer
+
+# ===== 服务端：.env 含数据库密码与 JWT 密钥，只提交 .env.example =====
+suiyuan_app/server/.env
+suiyuan_app/server/node_modules/
+
+# ===== 构建产物与缓存 =====
+suiyuan_app/build/
+suiyuan_app/.dart_tool/
+# 高德密钥本地配置（仓库只保留 .amap.env.example）
+suiyuan_app/.amap.env
+
+# ===== 临时文件 =====
+*.log
+*.tar.gz
+.tmp/

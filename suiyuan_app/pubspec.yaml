@@ -1,0 +1,61 @@
+name: suiyuan_travel
+description: "随缘旅行 - 基于高德地图定位与地图的 iOS / Android 双端随机旅行推荐 App"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+
+  # 状态管理
+  provider: ^6.1.2
+  # 定位权限动态申请（高德定位插件不含权限弹框）
+  permission_handler: ^11.3.1
+  # 高德地图 / 定位 Flutter 插件（官方 3.0.0，需按文档在两端原生工程引入 SDK 包）
+  amap_flutter_base: ^3.0.0
+  amap_flutter_map: ^3.0.0
+  amap_flutter_location: ^3.0.0
+  # 高德 Web 服务：周边 POI 搜索 /v3/place/around
+  http: ^1.2.2
+  # 网络实拍图缓存（POI 照片为网络 URL 时使用）
+  cached_network_image: ^3.3.1
+  # 唤起高德地图 App 导航 / uri.amap.com
+  url_launcher: ^6.3.0
+  # 持久化设备标识与登录凭证
+  shared_preferences: ^2.3.0
+  geolocator: ^14.1.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+# 注意：amap_flutter_map / amap_flutter_location 为高德官方插件，最后更新于 2021 年，
+# 与较新 Flutter 版本可能存在 embedding / AndroidX 兼容问题。若 flutter pub get 或编译
+# 遇到插件侧报错，可把依赖替换为社区持续维护的兼容分支（例如 amap_map、amap_flutter_location
+# 的 fork），业务层已通过 LocationService / PoiService 隔离，替换时只需改这两个文件。
+# 高德三个官方 Flutter 插件最后更新于 2021 年，在 Flutter 3.47 下有两类致命不兼容：
+#   1. Dart 侧调用已被移除的 hashValues()（amap_flutter_base / amap_flutter_map）
+#   2. iOS 侧调用 AMapLocation 2.12 已删除的 setReGeocodeLanguage:
+# 这里改为引用本地补丁副本（third_party/），补丁只做等价替换，不动业务逻辑。
+dependency_overrides:
+  amap_flutter_location:
+    path: third_party/amap_flutter_location
+  amap_flutter_base:
+    path: third_party/amap_flutter_base
+  amap_flutter_map:
+    path: third_party/amap_flutter_map
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/forest.jpg
+    - assets/images/meadow.jpg
+    - assets/images/lake.jpg
+    - assets/images/tea.jpg
+    - assets/images/sunset.jpg
+    - assets/images/night.jpg

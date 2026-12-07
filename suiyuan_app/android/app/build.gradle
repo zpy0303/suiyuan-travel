@@ -1,0 +1,80 @@
+// ============================================================================
+// Android 端构建配置（覆盖 flutter create 生成的同名文件）
+// 高德 SDK 需要 minSdk 21+、APSService、com.amap.api.v2.apikey 与 3 个 SDK 依赖。
+// ============================================================================
+plugins {
+    id "com.android.application"
+    id "kotlin-android"
+    id "dev.flutter.flutter-gradle-plugin"
+}
+
+def localProperties = new Properties()
+def localPropertiesFile = rootProject.file("local.properties")
+if (localPropertiesFile.exists()) {
+    localPropertiesFile.withReader("UTF-8") { reader -> localProperties.load(reader) }
+}
+
+def flutterVersionCode = localProperties.getProperty("flutter.versionCode") ?: "1"
+def flutterVersionName = localProperties.getProperty("flutter.versionName") ?: "1.0"
+
+android {
+    namespace "com.suiyuan.travel"
+    compileSdk flutter.compileSdkVersion
+    ndkVersion flutter.ndkVersion
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    kotlinOptions {
+        jvmTarget = "1.8"
+    }
+
+    defaultConfig {
+        applicationId "com.suiyuan.travel"
+        // 高德定位 SDK 要求 Android 5.0 (API 21) 及以上
+        minSdkVersion 21
+        targetSdkVersion flutter.targetSdkVersion
+        versionCode flutterVersionCode.toInteger()
+        versionName flutterVersionName
+
+        // 高德 3D 地图 so 库按 ABI 过滤，避免包体过大
+        ndk {
+            abiFilters "armeabi-v7a", "arm64-v8a", "x86_64"
+        }
+    }
+
+    // 高德 Android Key 必须与此处签名的 SHA1 匹配。
+    // 上线前请替换成自己的 release keystore（flutter create 默认复用 debug 签名）。
+    signingConfigs {
+        release {
+            keyAlias localProperties.getProperty("keystore.keyAlias") ?: "androiddebugkey"
+            keyPassword localProperties.getProperty("keystore.keyPassword") ?: "android"
+            storeFile file(localProperties.getProperty("keystore.storeFile") ?: "../debug.keystore")
+            storePassword localProperties.getProperty("keystore.storePassword") ?: "android"
+        }
+    }
+    buildTypes {
+        release {
+            signingConfig signingConfigs.debug
+            minifyEnabled false
+            shrinkResources false
+        }
+    }
+}
+
+flutter {
+    source "../.."
+}
+
+dependencies {
+    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.22"
+
+    // 高德地图 / 定位 / 搜索 SDK。
+    // 官方 Flutter 插件不包含原生 SDK 包，必须在这里显式引入。
+    // 若下载不到，请到 https://lbs.amap.com/api/android-sdk/guide/create-project/android-studio-create-project
+    // 查询最新版本号后替换下面三个版本号。
+    implementation "com.amap.api:3dmap:9.8.0"
+    implementation "com.amap.api:location:6.4.0"
+    implementation "com.amap.api:search:9.7.0"
+}

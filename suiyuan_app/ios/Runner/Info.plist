@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  iOS 端配置要点：
+  1. 定位权限描述必须写清用途，否则审核被拒且系统不弹授权框；
+  2. LSApplicationQueriesSchemes 允许唤起高德地图 App 导航；
+  3. Bundle ID 必须与高德控制台申请的 iOS Key 绑定一致：com.suiyuan.travel。
+-->
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>zh_CN</string>
+	<key>CFBundleDisplayName</key>
+	<string>随缘旅行</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>suiyuan_travel</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(FLUTTER_BUILD_NAME)</string>
+	<key>CFBundleSignature</key>
+	<string>????</string>
+	<key>CFBundleVersion</key>
+	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>UILaunchStoryboardName</key>
+	<string>LaunchScreen</string>
+	<key>UIMainStoryboardFile</key>
+	<string>Main</string>
+	<!-- Flutter 3.4x 使用 UIScene 生命周期，SceneDelegate 由此处的配置实例化 -->
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+		<key>UISceneConfigurations</key>
+		<dict>
+			<key>UIWindowSceneSessionRoleApplication</key>
+			<array>
+				<dict>
+					<key>UISceneClassName</key>
+					<string>UIWindowScene</string>
+					<key>UISceneConfigurationName</key>
+					<string>flutter</string>
+					<key>UISceneDelegateClassName</key>
+					<string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
+					<key>UISceneStoryboardFile</key>
+					<string>Main</string>
+				</dict>
+			</array>
+		</dict>
+	</dict>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UIViewControllerBasedStatusBarAppearance</key>
+	<false/>
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
+
+	<!-- iOS 14+ 连局域网内自建后端（如 http://192.168.x.x:8080）必须声明，
+	     否则系统会静默拒绝连接、连授权弹窗都不会出现 -->
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>随缘旅行需要连接本地网络，以便在开发调试阶段访问部署在同一 Wi-Fi 下的服务端，同步你的账号、打卡与评价数据。</string>
+	<!-- 定位权限：随缘推荐、地图展示、到点打卡核验 -->
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>随缘旅行需要获取你的位置，用于推荐附近的景点与营地、在地图上显示你的位置，以及核验你是否真的到达景点以完成打卡。</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>随缘旅行需要获取你的位置，用于推荐附近的景点与营地、在地图上显示你的位置，以及核验你是否真的到达景点以完成打卡。</string>
+	<!-- iOS 14+ 从模糊定位临时申请精确定位时的说明 -->
+	<key>NSLocationTemporaryUsageDescriptionDictionary</key>
+	<dict>
+		<key>FullAccuracyForCheckin</key>
+		<string>打卡需要精确位置来核验你是否到达景点，精确到 200 米范围内。</string>
+	</dict>
+
+	<!-- 允许检测并唤起高德地图 App -->
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>iosamap</string>
+		<string>amapuri</string>
+		<string>https</string>
+	</array>
+
+	<!-- 相册：写评价时添加实拍图 -->
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>用于给已打卡的景点评价添加你拍摄的实拍照片。</string>
+	<key>NSCameraUsageDescription</key>
+	<string>用于现场拍摄景点实拍照片并附在评价里。</string>
+
+	<!-- 高德服务走 HTTPS。后端目前是「公网 IP + 明文 HTTP」(121.40.180.53:8080)，
+	     ATS 不接受用 IP 地址做 NSExceptionDomains 键，只能用 NSAllowsArbitraryLoads 放行。
+	     上线换成域名 + HTTPS 后，务必删除 NSAllowsArbitraryLoads。 -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+		<!-- 开发阶段后端是 http://127.0.0.1:8080；上线改 HTTPS 后可移除此项 -->
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+		<key>NSExceptionDomains</key>
+		<dict>
+			<!-- iOS 17 起 ATS 默认不再放行直连 IP 的 http 请求，真机连局域网后端必须显式例外 -->
+			<key>192.168.0.0/16</key>
+			<dict>
+				<key>NSExceptionAllowsInsecureHTTPLoads</key>
+				<true/>
+			</dict>
+			<key>10.0.0.0/8</key>
+			<dict>
+				<key>NSExceptionAllowsInsecureHTTPLoads</key>
+				<true/>
+			</dict>
+			<key>121.40.180.53</key>
+			<dict>
+				<key>NSExceptionAllowsInsecureHTTPLoads</key>
+				<true/>
+			</dict>
+			<key>amap.com</key>
+			<dict>
+				<key>NSIncludesSubdomains</key>
+				<true/>
+				<key>NSExceptionAllowsInsecureHTTPLoads</key>
+				<true/>
+			</dict>
+			<key>autonavi.com</key>
+			<dict>
+				<key>NSIncludesSubdomains</key>
+				<true/>
+				<key>NSExceptionAllowsInsecureHTTPLoads</key>
+				<true/>
+			</dict>
+		</dict>
+	</dict>
+
+	<!-- 高德 iOS Key：AppDelegate 从此处读取。值由构建期变量 AMAP_IOS_KEY 注入，
+	     本地定义在 ios/Flutter/Local.xcconfig（已忽略），真实 Key 不进仓库。 -->
+	<key>AMAPIOSKey</key>
+	<string>$(AMAP_IOS_KEY)</string>
+
+	<!-- 未使用非豁免加密，省去每次上架填写出口合规问卷 -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+
+	<!-- iPhone / iPad 竖屏优先，地图横屏仍可用 -->
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UIApplicationSupportsIndirectInputEvents</key>
+	<true/>
+</dict>
+</plist>
