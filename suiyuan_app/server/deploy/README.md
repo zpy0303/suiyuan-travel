@@ -4,7 +4,7 @@
 
 | 项 | 值 |
 | --- | --- |
-| 服务器 | 阿里云 ECS `i-bp12ikkgeq4yl6qhrze3`（cn-hangzhou） |
+| 服务器 | 阿里云 ECS（cn-hangzhou，实例 ID 已脱敏） |
 | 公网 IP | `121.40.180.53` |
 | 系统 | Alibaba Cloud Linux 3（Anolis，兼容 RHEL 8 / dnf） |
 | 规格 | 1 vCPU / 1.8 GB 内存 / 40 GB 磁盘（已有 2 GB swap） |
@@ -12,7 +12,7 @@
 | 代码目录 | `/opt/suiyuan-api` |
 | 进程管理 | systemd 单元 `suiyuan-api` |
 | 监听端口 | `8080`（`0.0.0.0`） |
-| MySQL | Docker 容器 `slate-mysql`，宿主 `3307` → 容器 `3306` |
+| MySQL | Docker 容器 `mysql`，宿主 `3307` → 容器 `3306` |
 | Redis | Docker 容器 `redis`，宿主 `6380` → 容器 `6379` |
 | 日志 | `journalctl -u suiyuan-api` |
 
